@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.db.mongo import close_mongo_connection, connect_to_mongo, get_db
-from app.routers import auth, events, notes, preferences, tasks
+from app.routers import auth, documents, events, notes, preferences, tasks
 
 
 @asynccontextmanager
@@ -38,6 +38,7 @@ async def health_check():
 
 
 app.include_router(auth.router)
+app.include_router(documents.router)
 app.include_router(tasks.router)
 app.include_router(notes.router)
 app.include_router(events.router)

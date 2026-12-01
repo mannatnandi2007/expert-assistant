@@ -10,7 +10,12 @@ from app.dependencies import get_current_user
 router = APIRouter(prefix="/api/documents", tags=["Documents"])
 
 ALLOWED_EXTENSIONS = {".pdf", ".txt", ".md"}
-ALLOWED_CONTENT_TYPES = {"application/pdf", "text/plain", "text/markdown"}
+ALLOWED_CONTENT_TYPES = {
+    "application/pdf",
+    "text/plain",
+    "text/markdown",
+    "application/octet-stream",
+}
 MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
@@ -26,7 +31,8 @@ async def upload_document(
 ):
     safe_name = sanitize_filename(file.filename or "upload.txt")
     ext = Path(safe_name).suffix.lower()
-    if ext not in ALLOWED_EXTENSIONS or file.content_type not in ALLOWED_CONTENT_TYPES:
+    content_type = file.content_type or "application/octet-stream"
+    if ext not in ALLOWED_EXTENSIONS or content_type not in ALLOWED_CONTENT_TYPES:
         raise HTTPException(
             status_code=400,
             detail="Unsupported file type. Allowed: PDF, TXT, and Markdown (.md).",
@@ -49,7 +55,7 @@ async def upload_document(
     now = datetime.now(timezone.utc)
     doc = {
         "filename": safe_name,
-        "content_type": file.content_type,
+        "content_type": content_type,
         "size_bytes": len(raw_bytes),
         "storage_provider": "local_disk",
         "storage_key": str(target_path),

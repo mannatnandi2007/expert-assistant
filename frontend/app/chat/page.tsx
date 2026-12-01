@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { Bot, Send, Sparkles, User } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bot, FileText, Send, Sparkles, Upload, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/api";
+import type { UploadedDocument } from "@/types/workspace";
 
 interface ChatMessage {
   id: string;
@@ -31,6 +32,39 @@ export default function ChatPage() {
   ]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [documents, setDocuments] = useState<UploadedDocument[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    apiFetch<UploadedDocument[]>("/api/documents")
+      .then(setDocuments)
+      .catch(() => {
+        // Unauthenticated or backend offline
+      });
+  }, []);
+
+  async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const uploaded = await apiFetch<UploadedDocument>("/api/documents/upload", {
+        method: "POST",
+        body: formData,
+      });
+      setDocuments((prev) => [uploaded, ...prev]);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
 
   async function sendMessage(text: string) {
     const trimmed = text.trim();
@@ -143,23 +177,77 @@ export default function ChatPage() {
           </CardContent>
         </Card>
 
-        <Card variant="secondary">
-          <CardHeader>
-            <CardTitle className="text-sm font-bold text-emerald-950 dark:text-emerald-50">Quick Prompts</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2.5">
-            {starterPrompts.map((prompt) => (
-              <button
-                key={prompt}
+        <div className="space-y-5">
+          <Card variant="secondary">
+            <CardHeader>
+              <CardTitle className="text-sm font-bold text-emerald-950 dark:text-emerald-50">
+                Quick Prompts
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5">
+              {starterPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => sendMessage(prompt)}
+                  className="w-full text-left text-xs font-semibold text-emerald-950 dark:text-emerald-100 glass-secondary glass-interactive p-3 rounded-xl"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </CardContent>
+          </Card>
+
+          <Card variant="secondary">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-bold text-emerald-950 dark:text-emerald-50 flex items-center justify-between">
+                <span>Knowledge Files</span>
+                <Badge variant="outline">{documents.length}</Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,.txt,.md"
+                onChange={handleUpload}
+                className="hidden"
+              />
+              <Button
                 type="button"
-                onClick={() => sendMessage(prompt)}
-                className="w-full text-left text-xs font-semibold text-emerald-950 dark:text-emerald-100 glass-secondary glass-interactive p-3 rounded-xl"
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full font-semibold"
               >
-                {prompt}
-              </button>
-            ))}
-          </CardContent>
-        </Card>
+                <Upload className="h-3.5 w-3.5 mr-1.5" />
+                {uploading ? "Uploading..." : "Upload PDF / TXT / MD"}
+              </Button>
+              {uploadError && (
+                <p className="text-xs text-red-600 dark:text-red-400">{uploadError}</p>
+              )}
+              {documents.length > 0 && (
+                <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                  {documents.map((doc) => (
+                    <div
+                      key={doc.id}
+                      className="flex items-center justify-between gap-2 text-xs text-emerald-950 dark:text-emerald-100 glass-secondary px-2.5 py-2 rounded-xl"
+                    >
+                      <span className="flex items-center gap-1.5 truncate font-medium">
+                        <FileText className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                        <span className="truncate">{doc.filename}</span>
+                      </span>
+                      <span className="text-[10px] uppercase text-emerald-700 dark:text-emerald-400 shrink-0">
+                        {doc.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
