@@ -13,10 +13,16 @@ mongo = MongoManager()
 
 
 async def connect_to_mongo() -> None:
-    mongo.client = AsyncMongoClient(
-        settings.MONGODB_URI,
-        tlsCAFile=certifi.where(),
+    uri = settings.MONGODB_URI
+    uri_lower = uri.lower()
+    use_tls = (
+        uri_lower.startswith("mongodb+srv://")
+        or "tls=true" in uri_lower
+        or "ssl=true" in uri_lower
     )
+
+    client_kwargs = {"tlsCAFile": certifi.where()} if use_tls else {}
+    mongo.client = AsyncMongoClient(uri, **client_kwargs)
     mongo.db = mongo.client[settings.MONGODB_DB_NAME]
     await mongo.client.admin.command("ping")
     await mongo.db["users"].create_index("email", unique=True)
