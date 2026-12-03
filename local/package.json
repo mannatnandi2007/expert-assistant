@@ -1,0 +1,13 @@
+{
+  "name": "expert-assistant-local",
+  "private": true,
+  "description": "Run Expert Assistant on your own computer: local MongoDB + FastAPI + Next.js, no Docker needed.",
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "start": "node dev.mjs"
+  },
+  "dependencies": {
+    "mongodb-memory-server": "^11.4.0"
+  }
+}

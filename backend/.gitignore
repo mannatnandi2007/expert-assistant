@@ -1,0 +1,21 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local uploads
+uploads/
+
+# Testing / tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
