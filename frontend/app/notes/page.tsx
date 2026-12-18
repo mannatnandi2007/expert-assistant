@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText, Plus, Tag, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { FileText, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -79,9 +78,6 @@ export default function NotesPage() {
             Capture structured study notes &amp; snippets ready for Day 2 AI retrieval.
           </p>
         </div>
-        <Badge variant="secondary" className="px-3 py-1 font-semibold">
-          {notes.length} Notes
-        </Badge>
       </div>
 
       {error && (
@@ -152,16 +148,6 @@ export default function NotesPage() {
                 <p className="text-sm text-emerald-900/80 dark:text-emerald-200/80 whitespace-pre-line line-clamp-4">
                   {note.content}
                 </p>
-                {note.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-2">
-                    {note.tags.map((tag) => (
-                      <Badge key={tag} variant="outline" className="text-xs">
-                        <Tag className="h-3 w-3 mr-1" />
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
               </CardContent>
             </Card>
           ))}

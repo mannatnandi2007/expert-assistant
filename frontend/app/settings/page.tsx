@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Save, Settings } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -41,7 +40,9 @@ export default function SettingsPage() {
           </p>
         </div>
         {saved && (
-          <Badge className="px-3 py-1 font-bold">Preferences Saved</Badge>
+          <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            Preferences Saved
+          </span>
         )}
       </div>
 

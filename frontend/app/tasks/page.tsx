@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { CheckSquare, Plus, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -162,9 +161,9 @@ export default function TasksPage() {
                   >
                     {task.title}
                   </span>
-                  <Badge variant="outline" className="capitalize shrink-0">
+                  <span className="text-xs font-medium capitalize text-emerald-700 dark:text-emerald-300 shrink-0">
                     {task.priority}
-                  </Badge>
+                  </span>
                 </div>
                 <Button
                   variant="ghost"

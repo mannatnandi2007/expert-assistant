@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bot, FileText, Send, Sparkles, Upload, User } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -131,9 +130,6 @@ export default function ChatPage() {
             Chat with your personal workspace context.
           </p>
         </div>
-        <Badge variant="secondary" className="px-3 py-1 font-semibold">
-          Gemini &amp; Groq AI
-        </Badge>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5 items-start">
@@ -218,7 +214,9 @@ export default function ChatPage() {
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-bold text-emerald-950 dark:text-emerald-50 flex items-center justify-between">
                 <span>Knowledge Files</span>
-                <Badge variant="outline">{documents.length}</Badge>
+                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  {documents.length}
+                </span>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">

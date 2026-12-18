@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from app.core.config import settings
 from app.db.mongo import get_db
 from app.dependencies import get_current_user
+from app.services.ai_service import chunk_text, extract_text_from_bytes
 
 router = APIRouter(prefix="/api/documents", tags=["Documents"])
 
@@ -68,6 +69,8 @@ async def upload_document(
         target_path.write_bytes(raw_bytes)
 
     await asyncio.to_thread(_write_upload)
+    extracted_text = await asyncio.to_thread(extract_text_from_bytes, raw_bytes, ext)
+    chunks = chunk_text(extracted_text)
 
     db = get_db()
     now = datetime.now(timezone.utc)
@@ -77,7 +80,9 @@ async def upload_document(
         "size_bytes": len(raw_bytes),
         "storage_provider": "local_disk",
         "storage_key": str(target_path),
-        "status": "uploaded",
+        "extracted_text": extracted_text,
+        "chunks": chunks,
+        "status": "indexed" if chunks else "uploaded",
         "owner_id": current_user["id"],
         "created_at": now,
     }

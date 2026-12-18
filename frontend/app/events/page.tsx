@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Calendar, Clock, MapPin, Plus, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -81,9 +80,6 @@ export default function EventsPage() {
             Track upcoming workshops, deadlines, and meetings in one grid.
           </p>
         </div>
-        <Badge variant="secondary" className="px-3 py-1 font-semibold">
-          {events.length} Events
-        </Badge>
       </div>
 
       {error && (

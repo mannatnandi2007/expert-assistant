@@ -5,10 +5,8 @@ import {
   CheckSquare,
   FileText,
   ShieldCheck,
-  Sparkles,
   Zap,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -51,11 +49,6 @@ export default function LandingPage() {
         />
 
         <div className="relative z-10 max-w-3xl space-y-6">
-          <Badge variant="secondary" className="px-3 py-1 text-xs font-bold uppercase tracking-wider">
-            <Sparkles className="h-3.5 w-3.5 mr-1.5 text-emerald-700 dark:text-emerald-300" />
-            Expert Assistant · Build Edition
-          </Badge>
-
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-emerald-950 dark:text-emerald-50 leading-[1.1]">
             Organize your work with{" "}
             <span className="rounded-xl bg-emerald-200/55 dark:bg-emerald-500/25 px-2.5 py-0.5 text-emerald-950 dark:text-emerald-100 backdrop-blur-xs border border-emerald-400/30">
@@ -102,9 +95,6 @@ export default function LandingPage() {
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100/80 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <Badge variant="outline" className="font-semibold">
-                      {feature.tag}
-                    </Badge>
                   </div>
                   <CardTitle className="text-lg font-bold text-emerald-950 dark:text-emerald-50">
                     {feature.title}

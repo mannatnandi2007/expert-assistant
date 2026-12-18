@@ -46,7 +46,9 @@ async def chat_with_workspace(
     current_user: dict = Depends(get_current_user),
 ):
     tasks, notes, events, documents = await load_user_workspace(current_user["id"])
-    context_text = await build_workspace_context_async(tasks, notes, events, documents)
+    context_text = await build_workspace_context_async(
+        tasks, notes, events, documents, query=payload.message
+    )
 
     system_prompt = (
         "You are Expert Assistant, a concise, helpful personal productivity AI. "

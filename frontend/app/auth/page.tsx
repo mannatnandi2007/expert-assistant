@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LogIn, LogOut, ShieldCheck, UserPlus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -78,9 +77,6 @@ export default function AuthPage() {
             Sign in or create an account to sync tasks, notes, and events.
           </p>
         </div>
-        <Badge variant="secondary" className="px-3 py-1 font-semibold">
-          JWT Cookie
-        </Badge>
       </div>
 
       {checking ? (
