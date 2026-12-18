@@ -5,13 +5,15 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.db.mongo import close_mongo_connection, connect_to_mongo, get_db
-from app.routers import auth, documents, events, notes, preferences, tasks
+from app.routers import auth, chat, documents, events, notes, preferences, summaries, tasks
+from app.services.ai_service import close_ai_client
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await connect_to_mongo()
     yield
+    await close_ai_client()
     await close_mongo_connection()
 
 
@@ -43,3 +45,6 @@ app.include_router(tasks.router)
 app.include_router(notes.router)
 app.include_router(events.router)
 app.include_router(preferences.router)
+app.include_router(summaries.summaries_router)
+app.include_router(summaries.shares_router)
+app.include_router(chat.router)

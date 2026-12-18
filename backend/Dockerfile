@@ -18,7 +18,9 @@ COPY app ./app
 
 # 3) Never run as root. uid 10001 must match the uploads bucket mount options
 #    in deploy/03-deploy-api.sh (mount-options=uid=10001;gid=10001).
-RUN useradd --create-home --uid 10001 appuser
+RUN useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/uploads \
+    && chown appuser:appuser /app/uploads
 USER appuser
 
 # Cloud Run passes the port in $PORT (8080)

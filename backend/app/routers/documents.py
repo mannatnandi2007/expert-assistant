@@ -1,3 +1,4 @@
+import asyncio
 from datetime import datetime, timezone
 from pathlib import Path
 import re
@@ -17,11 +18,27 @@ ALLOWED_CONTENT_TYPES = {
     "application/octet-stream",
 }
 MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MB
+UPLOAD_CHUNK_BYTES = 64 * 1024
 
 
 def sanitize_filename(raw_name: str) -> str:
     base = Path(raw_name).name
     return re.sub(r"[^A-Za-z0-9._-]", "_", base)[:100] or "document"
+
+
+async def _read_bounded_upload(file: UploadFile) -> bytes:
+    buffer = bytearray()
+    while True:
+        chunk = await file.read(UPLOAD_CHUNK_BYTES)
+        if not chunk:
+            break
+        if len(buffer) + len(chunk) > MAX_FILE_BYTES:
+            raise HTTPException(status_code=413, detail="File exceeds 5 MB size limit.")
+        buffer.extend(chunk)
+
+    if not buffer:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    return bytes(buffer)
 
 
 @router.post("/upload", status_code=status.HTTP_201_CREATED)
@@ -31,25 +48,26 @@ async def upload_document(
 ):
     safe_name = sanitize_filename(file.filename or "upload.txt")
     ext = Path(safe_name).suffix.lower()
-    content_type = file.content_type or "application/octet-stream"
+    raw_content_type = file.content_type or "application/octet-stream"
+    content_type = raw_content_type.split(";", 1)[0].strip().lower()
     if ext not in ALLOWED_EXTENSIONS or content_type not in ALLOWED_CONTENT_TYPES:
         raise HTTPException(
             status_code=400,
             detail="Unsupported file type. Allowed: PDF, TXT, and Markdown (.md).",
         )
 
-    raw_bytes = await file.read()
-    if len(raw_bytes) == 0:
-        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
-    if len(raw_bytes) > MAX_FILE_BYTES:
-        raise HTTPException(status_code=413, detail="File exceeds 5 MB size limit.")
+    raw_bytes = await _read_bounded_upload(file)
 
     # Day 1 local disk persistence adapter (swapped for GCS/S3 by Web/Cloud Team on Day 3)
     owner_dir = Path(settings.UPLOAD_DIR) / current_user["id"]
-    owner_dir.mkdir(parents=True, exist_ok=True)
     storage_key = f"{uuid.uuid4().hex}_{safe_name}"
     target_path = owner_dir / storage_key
-    target_path.write_bytes(raw_bytes)
+
+    def _write_upload() -> None:
+        owner_dir.mkdir(parents=True, exist_ok=True)
+        target_path.write_bytes(raw_bytes)
+
+    await asyncio.to_thread(_write_upload)
 
     db = get_db()
     now = datetime.now(timezone.utc)
@@ -63,7 +81,12 @@ async def upload_document(
         "owner_id": current_user["id"],
         "created_at": now,
     }
-    res = await db.documents.insert_one(doc)
+    try:
+        res = await db.documents.insert_one(doc)
+    except Exception:
+        await asyncio.to_thread(target_path.unlink, True)
+        raise
+
     return {
         "id": str(res.inserted_id),
         "filename": doc["filename"],

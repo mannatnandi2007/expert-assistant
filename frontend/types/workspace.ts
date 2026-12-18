@@ -59,3 +59,28 @@ export interface UploadedDocument {
     owner_id: string;
     created_at: string;
 }
+
+export interface WorkspaceSummary {
+    id: string;
+    title: string;
+    content: string;
+    owner_id: string;
+    created_at: string;
+}
+
+export interface ShareLink {
+    share_id: string;
+    summary_id: string;
+    token: string;
+    share_path: string;
+    expires_at: string;
+    created_at: string;
+}
+
+export interface PublicSharedSummary {
+    share_id: string;
+    title: string;
+    content: string;
+    created_at: string;
+    expires_at: string;
+}

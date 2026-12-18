@@ -26,6 +26,14 @@ async def connect_to_mongo() -> None:
     mongo.db = mongo.client[settings.MONGODB_DB_NAME]
     await mongo.client.admin.command("ping")
     await mongo.db["users"].create_index("email", unique=True)
+    await mongo.db["preferences"].create_index("owner_id", unique=True)
+    await mongo.db["tasks"].create_index([("owner_id", 1), ("created_at", -1)])
+    await mongo.db["notes"].create_index([("owner_id", 1), ("created_at", -1)])
+    await mongo.db["events"].create_index([("owner_id", 1), ("starts_at", 1)])
+    await mongo.db["documents"].create_index([("owner_id", 1), ("created_at", -1)])
+    await mongo.db["summaries"].create_index("id", unique=True)
+    await mongo.db["summaries"].create_index([("owner_id", 1), ("created_at", -1)])
+    await mongo.db["summary_shares"].create_index("share_id", unique=True)
 
 
 async def close_mongo_connection() -> None:

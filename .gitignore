@@ -1,24 +1,40 @@
 # Dependencies
 node_modules/
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
 
 # Environment secrets (NEVER commit these!)
 .env
 .env.local
 .env*.local
 
-# Build outputs
+# Build outputs & caches
 .next/
 out/
 dist/
+*.tsbuildinfo
+.pytest_cache/
 
-# Local uploaded files (Day 1 dev storage)
+# Local uploaded files & local dev runner data
 backend/uploads/
+local/.data/
+local/node_modules/
 
 # OS & editor files
 .DS_Store
 Thumbs.db
-campus-ai-assistant
-zerotohero
+
+# Separate / duplicate / agent tooling folders
+campus-ai-assistant/
+zerotohero/
+.agents/
+skills-lock.json
+
+# Cloud Run & unused Docker files (keep backend/Dockerfile & backend/.dockerignore for Render)
+deploy/
+docker-compose.yml
+docker-compose*.yml
+frontend/Dockerfile
+frontend/.dockerignore

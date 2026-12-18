@@ -1,8 +1,7 @@
 from datetime import datetime, timezone
-from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.db.mongo import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, parse_object_id
 from app.schemas.task import TaskCreate, TaskOut, TaskUpdate
 
 router = APIRouter(prefix="/api/tasks", tags=["Tasks"])
@@ -21,12 +20,6 @@ def serialize_task(doc: dict) -> TaskOut:
         created_at=doc["created_at"],
         updated_at=doc["updated_at"],
     )
-
-
-def parse_object_id(raw_id: str) -> ObjectId:
-    if not ObjectId.is_valid(raw_id):
-        raise HTTPException(status_code=400, detail="Invalid resource ID format.")
-    return ObjectId(raw_id)
 
 
 @router.get("", response_model=list[TaskOut])

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, LogIn, LogOut, ShieldCheck, UserPlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { apiFetch } from "@/lib/api";
 import type { User } from "@/types/workspace";
 
 export default function AuthPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
@@ -21,6 +23,12 @@ export default function AuthPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("mode") === "register") {
+        setMode("register");
+      }
+    }
     apiFetch<User>("/api/auth/me")
       .then((u) => setUser(u))
       .catch(() => setUser(null))
@@ -45,6 +53,7 @@ export default function AuthPage() {
       });
       setUser(authedUser);
       setPassword("");
+      router.push("/tasks");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed.");
     } finally {

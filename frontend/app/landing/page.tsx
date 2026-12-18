@@ -69,8 +69,8 @@ export default function LandingPage() {
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Button render={<Link href="/" />} className="h-11 px-6 font-bold">
-              Open Workspace
+            <Button render={<Link href="/auth?mode=register" />} className="h-11 px-6 font-bold">
+              Sign Up Free
               <ArrowRight className="h-4 w-4 ml-2" />
             </Button>
 

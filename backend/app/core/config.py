@@ -1,3 +1,6 @@
+from typing import Literal
+
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,8 +14,20 @@ class Settings(BaseSettings):
     FRONTEND_ORIGIN: str = "http://localhost:3000"
     UPLOAD_DIR: str = "uploads"
     COOKIE_SECURE: bool = False  # Set True in HTTPS production (Day 3)
+    GEMINI_API_KEY: str = ""
+    GROQ_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.8-flash"
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
+    AI_DEFAULT_PROVIDER: Literal["auto", "gemini", "groq"] = "auto"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+    @field_validator("JWT_SECRET_KEY")
+    @classmethod
+    def validate_jwt_secret(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("JWT_SECRET_KEY must not be empty.")
+        return value
 
 
 settings = Settings()

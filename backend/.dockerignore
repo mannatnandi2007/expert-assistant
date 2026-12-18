@@ -5,6 +5,7 @@ __pycache__/
 .env
 .env.*
 uploads/
+tests/
 .pytest_cache/
 Dockerfile
 .dockerignore

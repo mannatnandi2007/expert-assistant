@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Literal, Optional
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, field_validator
 from app.db.mongo import get_db
 from app.dependencies import get_current_user
 
@@ -13,6 +13,19 @@ class PreferencesUpdate(BaseModel):
     compact_mode: Optional[bool] = None
     default_task_priority: Optional[Literal["low", "medium", "high"]] = None
     daily_digest_enabled: Optional[bool] = None
+
+    @field_validator(
+        "theme",
+        "compact_mode",
+        "default_task_priority",
+        "daily_digest_enabled",
+        mode="before",
+    )
+    @classmethod
+    def reject_null_fields(cls, value):
+        if value is None:
+            raise ValueError("Field cannot be null.")
+        return value
 
 
 DEFAULT_PREFS = {
@@ -42,10 +55,12 @@ async def update_preferences(
     payload: PreferencesUpdate,
     current_user: dict = Depends(get_current_user),
 ):
-    db = get_db()
     updates = {k: v for k, v in payload.model_dump(exclude_unset=True).items()}
+    if not updates:
+        raise HTTPException(status_code=400, detail="No fields provided for update.")
     updates["updated_at"] = datetime.now(timezone.utc)
 
+    db = get_db()
     doc = await db.preferences.find_one_and_update(
         {"owner_id": current_user["id"]},
         {

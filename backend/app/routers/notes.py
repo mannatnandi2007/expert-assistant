@@ -1,26 +1,53 @@
 from datetime import datetime, timezone
 from typing import Optional
-from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from app.db.mongo import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, parse_object_id
 
 router = APIRouter(prefix="/api/notes", tags=["Notes"])
+
+
+def _normalize_tags(tags: list[str]) -> list[str]:
+    cleaned: list[str] = []
+    for tag in tags:
+        item = tag.strip()[:50]
+        if item:
+            cleaned.append(item)
+    return cleaned
 
 
 class NoteCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=160)
     content: str = Field(..., min_length=1, max_length=10000)
-    tags: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list, max_length=50)
     category_id: Optional[str] = None
+
+    @field_validator("tags")
+    @classmethod
+    def validate_tags(cls, value: list[str]) -> list[str]:
+        return _normalize_tags(value)
 
 
 class NoteUpdate(BaseModel):
     title: Optional[str] = Field(default=None, min_length=1, max_length=160)
     content: Optional[str] = Field(default=None, min_length=1, max_length=10000)
-    tags: Optional[list[str]] = None
+    tags: Optional[list[str]] = Field(default=None, max_length=50)
     category_id: Optional[str] = None
+
+    @field_validator("title", "content", "tags", mode="before")
+    @classmethod
+    def reject_null_required_fields(cls, value):
+        if value is None:
+            raise ValueError("Field cannot be null.")
+        return value
+
+    @field_validator("tags")
+    @classmethod
+    def validate_tags(cls, value: Optional[list[str]]) -> Optional[list[str]]:
+        if value is None:
+            return None
+        return _normalize_tags(value)
 
 
 def serialize_note(doc: dict) -> dict:
@@ -65,8 +92,7 @@ async def update_note(
     payload: NoteUpdate,
     current_user: dict = Depends(get_current_user),
 ):
-    if not ObjectId.is_valid(note_id):
-        raise HTTPException(status_code=400, detail="Invalid note ID.")
+    oid = parse_object_id(note_id, detail="Invalid note ID.")
     updates = {k: v for k, v in payload.model_dump(exclude_unset=True).items()}
     if not updates:
         raise HTTPException(status_code=400, detail="No fields provided for update.")
@@ -74,7 +100,7 @@ async def update_note(
 
     db = get_db()
     doc = await db.notes.find_one_and_update(
-        {"_id": ObjectId(note_id), "owner_id": current_user["id"]},
+        {"_id": oid, "owner_id": current_user["id"]},
         {"$set": updates},
         return_document=True,
     )
@@ -85,9 +111,8 @@ async def update_note(
 
 @router.delete("/{note_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_note(note_id: str, current_user: dict = Depends(get_current_user)):
-    if not ObjectId.is_valid(note_id):
-        raise HTTPException(status_code=400, detail="Invalid note ID.")
+    oid = parse_object_id(note_id, detail="Invalid note ID.")
     db = get_db()
-    res = await db.notes.delete_one({"_id": ObjectId(note_id), "owner_id": current_user["id"]})
+    res = await db.notes.delete_one({"_id": oid, "owner_id": current_user["id"]})
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Note not found.")

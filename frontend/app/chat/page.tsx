@@ -79,23 +79,39 @@ export default function ChatPage() {
     setInput("");
     setSending(true);
 
+    const recentHistory = messages
+      .filter((m) => m.id !== "welcome")
+      .slice(-10)
+      .map((m) => ({ role: m.role, content: m.content }));
+
     try {
       const data = await apiFetch<{ reply: string }>("/api/chat", {
         method: "POST",
-        body: JSON.stringify({ message: trimmed }),
+        body: JSON.stringify({
+          message: trimmed,
+          provider: "auto",
+          history: recentHistory,
+        }),
       });
       setMessages((prev) => [
         ...prev,
-        { id: `${Date.now()}-ai`, role: "assistant", content: data.reply },
+        {
+          id: `${Date.now()}-ai`,
+          role: "assistant",
+          content: data.reply,
+        },
       ]);
-    } catch {
+    } catch (err) {
+      const errorMsg =
+        err instanceof Error
+          ? err.message
+          : "Unable to reach the AI assistant right now.";
       setMessages((prev) => [
         ...prev,
         {
           id: `${Date.now()}-fallback`,
           role: "assistant",
-          content:
-            "The AI endpoint (/api/chat) isn't connected yet. Once your FastAPI Day 2 RAG route is running, replies will appear here!",
+          content: errorMsg,
         },
       ]);
     } finally {
@@ -116,7 +132,7 @@ export default function ChatPage() {
           </p>
         </div>
         <Badge variant="secondary" className="px-3 py-1 font-semibold">
-          Day 2 RAG Ready
+          Gemini &amp; Groq AI
         </Badge>
       </div>
 
@@ -140,7 +156,7 @@ export default function ChatPage() {
                     </div>
                   )}
                   <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
                       msg.role === "user"
                         ? "bg-emerald-600/90 text-white font-medium backdrop-blur-md shadow-[0_6px_16px_-4px_rgba(16,185,129,0.4),inset_0_1px_0_rgba(255,255,255,0.4)]"
                         : "glass-secondary text-emerald-950 dark:text-emerald-50"

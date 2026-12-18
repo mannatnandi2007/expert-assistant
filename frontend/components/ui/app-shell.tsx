@@ -29,8 +29,6 @@ import {
 import { useTheme } from "@/components/theme-provider";
 
 const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/landing", label: "Landing", icon: Sparkles },
   { href: "/tasks", label: "Tasks", icon: CheckSquare },
   { href: "/notes", label: "Notes", icon: FileText },
   { href: "/events", label: "Calendar", icon: Calendar },
@@ -164,9 +162,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setTimeout(() => setSidebarJiggle(false), 450);
   };
 
+  const showSidebar =
+    pathname !== "/" && pathname !== "/landing" && pathname !== "/auth";
+
   return (
     <div className="min-h-screen flex bg-liquid-canvas text-emerald-950 dark:text-emerald-50">
       {/* Fixed Desktop Liquid-Glass Morphing Sidebar */}
+      {showSidebar && (
       <aside
         className={`hidden md:flex md:sticky md:top-3 md:h-[calc(100vh-1.5rem)] md:overflow-y-auto flex-col shrink-0 m-3 mr-0 rounded-2xl glass-primary transition-[width] duration-450 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
           collapsed ? "w-[76px] p-3" : "w-64 p-4"
@@ -206,11 +208,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <NavLinks pathname={pathname} collapsed={collapsed} />
       </aside>
+      )}
 
       <div className="flex-1 flex flex-col min-w-0">
         {/* Sticky Floating Glass Header */}
         <header className="sticky top-3 z-30 mx-3 md:mx-6 mt-3 h-14 rounded-2xl glass-primary px-4 md:px-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
+            {showSidebar ? (
             <Dialog>
               <DialogTrigger
                 render={
@@ -238,6 +242,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <NavLinks pathname={pathname} closeOnSelect />
               </DialogContent>
             </Dialog>
+            ) : (
+              <Link href="/" className="flex items-center gap-2 font-bold text-sm text-emerald-950 dark:text-emerald-50">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600/90 text-white">
+                  <Sparkles className="h-3.5 w-3.5" />
+                </span>
+                <span>Expert Assistant</span>
+              </Link>
+            )}
             <span className="font-semibold text-sm text-emerald-950/80 dark:text-emerald-100/85">
               Personal Workspace
             </span>
