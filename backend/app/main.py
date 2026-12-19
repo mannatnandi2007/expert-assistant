@@ -28,7 +28,7 @@ app.add_middleware(
 )
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 async def health_check():
     db = get_db()
     await db.command("ping")
